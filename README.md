@@ -1,67 +1,91 @@
 # Sentinel Trace: Security Log Intelligence
 
-A real-time monitoring and tracing framework designed for detecting anomalies, logging system events, and ensuring system integrity with low overhead.
+A React + TypeScript security dashboard with a Node.js backend for analysing authentication logs and detecting repeated failed-login patterns.
 
----
+## Features
 
-## 🚀 Features
+- Upload `.log`, `.txt`, and `.csv` files
+- Drag-and-drop file analysis
+- Node.js backend API for log analysis
+- Scan history stored in SQLite
+- Successful and failed login statistics
+- Brute-force pattern detection
+- Configurable failure threshold and time window
+- Search and risk filtering
+- Security analysis report download
+- Responsive dashboard UI
+- Sample datasets for quick testing
 
-* **Real-Time Log Analysis:** Continuously monitors and parses incoming security log files for suspicious patterns.
-* **Anomaly Detection:** Identifies abnormal user behaviors, brute-force attempts, and unauthorized access.
-* **Trace & Audit Logging:** Maintains detailed request lifecycles and event histories with minimal system performance impact.
-* **Automated Alerts:** Generates structured security audit reports and actionable alerts for detected incidents.
+## Log format
 
----
+Each line should follow:
 
-## 🛠️ Installation & Setup
+```text
+YYYY-MM-DD HH:MM:SS,IP_ADDRESS,USERNAME,STATUS
+```
 
-1. **Clone the Repository:**
+Example:
+
+```text
+2026-09-09 10:01:10,192.168.1.25,admin,FAILED
+```
+
+Allowed status values:
+
+- `SUCCESS`
+- `FAILED`
+
+## Run locally
+
+Requires Node.js 24 or newer.
 
 ```bash
 git clone https://github.com/mahe-7-sh/Sentinel-Trace---Security-Log-Intelligence.git
 cd Sentinel-Trace---Security-Log-Intelligence
-
 ```
 
-2. **Extract the Package:**
+Install dependencies:
 
 ```bash
-unzip log-file-analyser-github-ready.zip
-
+npm install
 ```
 
-3. **Install Dependencies:**
+Start the backend (Node.js 24 or newer) in one terminal:
 
 ```bash
-pip install -r requirements.txt
-
+npm run server
 ```
 
----
-
-## 💻 Usage
-
-Run the main security log analyzer script:
+Start the frontend in a second terminal:
 
 ```bash
-python main.py --log-path /path/to/security.log
-
+npm run dev
 ```
 
----
+Build for production:
 
-## 📄 Configuration
+```bash
+npm run build
+```
 
-Configuration settings for log sources, anomaly detection thresholds, and alert rules can be updated in `config.json` or `config.yaml`.
+Preview the production build:
 
----
+```bash
+npm run preview
+```
 
-## 🤝 Contributing
+## API
 
-Contributions are welcome! Please feel free to open an issue or submit a pull request for any bug fixes, enhancements, or new log parsing rules.
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/analyse` | Analyse a log and save a summary |
+| GET | `/api/scans` | List the latest 20 scans |
 
----
+## Data handling
 
-## 📝 License
+Log text is sent to the backend for analysis. The database stores the file name, scan time and summary counts, not the log lines.
 
-Distributed under the [MIT License](https://www.google.com/search?q=LICENSE&utm_source=gemini).
+## Limitations
+
+- Analyses uploaded files, not live log streams
+- Does not detect password spraying across many usernames
