@@ -130,6 +130,47 @@ export function parseLogText(
     }
   });
 
+  // Password spraying: one IP failing against many different usernames.
+  const byIp = new Map<string, LogEntry[]>();
+  failed.forEach((entry) => {
+    byIp.set(entry.ip, [...(byIp.get(entry.ip) ?? []), entry]);
+  });
+
+  byIp.forEach((attempts, ip) => {
+    const ordered = [...attempts].sort(
+      (a, b) => a.timestamp.getTime() - b.timestamp.getTime(),
+    );
+    let best = { users: 0, attempts: 0, window: 0 };
+
+    for (let start = 0; start < ordered.length; start += 1) {
+      const users = new Set<string>();
+      for (let end = start; end < ordered.length; end += 1) {
+        const elapsed =
+          ordered[end].timestamp.getTime() - ordered[start].timestamp.getTime();
+        if (elapsed > windowSeconds * 1000) break;
+        users.add(ordered[end].username);
+        if (users.size > best.users) {
+          best = {
+            users: users.size,
+            attempts: end - start + 1,
+            window: Math.round(elapsed / 1000),
+          };
+        }
+      }
+    }
+
+    if (best.users >= threshold) {
+      events.push({
+        ip,
+        username: `${best.users} accounts`,
+        failedAttempts: best.attempts,
+        timeWindow: best.window,
+        risk: best.users >= 10 ? "CRITICAL" : "HIGH",
+        detection: "Possible Password Spraying",
+      });
+    }
+  });
+
   return {
     entries,
     invalidLines,

@@ -51,6 +51,10 @@ const SAMPLE_MIXED = `2026-09-09 10:01:10,192.168.1.25,admin,FAILED
 2026-09-09 10:22:00,10.0.0.9,analyst,FAILED
 2026-09-09 10:35:00,10.0.0.9,analyst,FAILED`;
 
+const SAMPLE_SPRAY = ["admin", "alex", "maya", "analyst", "user1", "guest"]
+  .map((user, i) => `2026-09-09 11:00:0${i},10.0.0.50,${user},FAILED`)
+  .join("\n");
+
 const SAMPLE_NORMAL = `2026-09-09 09:01:10,192.168.1.10,alex,SUCCESS
 2026-09-09 09:04:15,192.168.1.10,alex,SUCCESS
 2026-09-09 09:08:20,192.168.1.10,alex,SUCCESS
@@ -208,7 +212,16 @@ export default function Home() {
     }
 
     const reader = new FileReader();
-    reader.onload = () => void runAnalysis(String(reader.result ?? ""), file.name);
+    reader.onload = () => {
+      const text = String(reader.result ?? "");
+      if (!text.trim()) {
+        toast.error("File is empty", {
+          description: "Choose a log file that has entries.",
+        });
+        return;
+      }
+      void runAnalysis(text, file.name);
+    };
     reader.onerror = () =>
       toast.error("Could not read the file", {
         description: "Please try the file again.",
@@ -247,7 +260,7 @@ export default function Home() {
       `Successful logins: ${analysis.successful}`,
       `Failed logins: ${analysis.failed}`,
       `Suspicious IPs: ${analysis.suspiciousIps}`,
-      `Possible brute-force attacks: ${analysis.bruteForce}`,
+      `Security events: ${analysis.bruteForce}`,
       "",
       "SECURITY EVENTS",
       ...analysis.events.map(
@@ -494,6 +507,13 @@ export default function Home() {
                 </button>
                 <button
                   onClick={() =>
+                    loadSample(SAMPLE_SPRAY, "sample_spraying.log")
+                  }
+                >
+                  Spraying
+                </button>
+                <button
+                  onClick={() =>
                     loadSample(SAMPLE_NORMAL, "sample_normal.log")
                   }
                 >
@@ -653,7 +673,7 @@ export default function Home() {
                 )
                   .slice(0, 4)
                   .map((event) => (
-                    <div className="bar-row" key={event.ip}>
+                    <div className="bar-row" key={`${event.ip}-${"username" in event ? event.username : ""}`}>
                       <span>{event.ip}</span>
                       <div className="bar-track">
                         <div

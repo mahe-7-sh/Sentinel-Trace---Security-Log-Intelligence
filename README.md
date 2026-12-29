@@ -10,6 +10,8 @@ A React + TypeScript security dashboard with a Node.js backend for analysing aut
 - Scan history stored in SQLite
 - Successful and failed login statistics
 - Brute-force pattern detection
+- Password spraying detection
+- Empty file warning
 - Configurable failure threshold and time window
 - Search and risk filtering
 - Security analysis report download
@@ -88,4 +90,4 @@ Log text is sent to the backend for analysis. The database stores the file name,
 ## Limitations
 
 - Analyses uploaded files, not live log streams
-- Does not detect password spraying across many usernames
+- Does not detect attacks spread across many IP addresses
